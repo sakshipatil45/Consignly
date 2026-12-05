@@ -82,9 +82,9 @@ A card is a white surface with a 1 pixel border, 12 pixel radius, and the small 
 
 The sidebar is 260 pixels wide, full height, navy. The brand is the word Consignly plus a short tagline. Navigation items are text links with an 8 pixel hover radius. The active item uses the hover navy and white text.
 
-The top bar is white, 64 pixels tall, with a border underneath. It carries the section name and, during initialization, the status pill. Later it can carry the signed-in name and a sign-out action. It should not grow into a second menu.
+The top bar is white, 64 pixels tall, with a border underneath. It carries the section name and the current milestone status. Later it can carry the signed-in name and a sign-out action. It should not grow into a second menu.
 
-The initialization shell shows Home only. Later items, in order: Dashboard, Consignments, My assignments, Disputes, Users. Users is visible to Admin. My assignments is visible to DeliveryAgent. Hidden items are omitted, not disabled.
+The shell shows Home only; the implemented registration and lookup are API-only and do not add a consignment form to the UI. Later items, in order: Dashboard, Consignments, My assignments, Disputes, Users. Users is visible to Admin. My assignments is visible to DeliveryAgent. Hidden items are omitted, not disabled.
 
 ## Status indicators
 
@@ -230,6 +230,6 @@ At 768 pixels and below, the sidebar stacks above the workspace and the footnote
 The running UI has:
 
 - The navy sidebar and white top bar.
-- A home page that states project initialization is in progress and separates planned work from the host features that exist.
+- A home page that describes the implemented registration/lookup API and separates remaining planned work from host features that exist.
 - Not-found and error pages in the same visual system.
 - No tables of sample shipments, no forms that post business data, and no navigation items for unbuilt screens.

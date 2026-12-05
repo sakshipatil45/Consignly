@@ -1,4 +1,8 @@
+using System.Text.Json.Serialization;
+using Consignly.Application;
+using Consignly.Infrastructure;
 using Consignly.Web.Components;
+using Consignly.Web.Endpoints;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -17,6 +21,11 @@ try
         .AddInteractiveServerComponents();
 
     builder.Services.AddHealthChecks();
+    builder.Services.AddProblemDetails();
+    builder.Services.ConfigureHttpJsonOptions(options =>
+        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddScoped<ConsignmentService>();
+    builder.Services.AddConsignlyInfrastructure(builder.Configuration);
 
     if (builder.Environment.IsDevelopment())
     {
@@ -25,6 +34,10 @@ try
     }
 
     var app = builder.Build();
+
+    app.UseWhen(
+        context => context.Request.Path.StartsWithSegments("/api"),
+        api => api.UseExceptionHandler());
 
     if (app.Environment.IsDevelopment())
     {
@@ -47,6 +60,7 @@ try
         .AddInteractiveServerRenderMode();
 
     app.MapHealthChecks("/health");
+    app.MapConsignmentEndpoints();
 
     app.Run();
 }

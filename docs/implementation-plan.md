@@ -2,7 +2,7 @@
 
 Each phase is independent enough to review on its own. Later phases assume the earlier ones are in place. Checkboxes are open until that work is actually merged into the solution.
 
-**Current status: Project initialization – In progress.** Phase 1 setup is present in the workspace. Do not start Phase 2 until that start is explicitly requested.
+**Current status: Project initialization complete; the first consignment registration and lookup milestone is implemented.** The implemented slice includes the `Consignments` EF Core model/migration and anonymous API routes for registration and lookup by ID or tracking number. Authentication, management UI, and the remaining delivery workflows are still planned.
 
 ## Phase 1: Project initialization and configuration
 
@@ -15,7 +15,7 @@ Each phase is independent enough to review on its own. Later phases assume the e
 - .NET 10 solution `Consignly.sln` with Web, Core, Application, Infrastructure, unit tests, and integration tests.
 - Blazor Interactive Server host with Serilog, a Development Swagger UI, and `/health`.
 - Nullable reference types and implicit usings.
-- Placeholder SQL connection string using Windows authentication. No EF Core packages and no migrations.
+- At the Phase 1 handoff, the credential-free Windows-authentication connection string was only a placeholder. The first functional milestone now reads it and adds EF Core persistence/migration support.
 - Design documents in `docs/`.
 
 **Dependencies:** .NET SDK 10.
@@ -34,38 +34,38 @@ Each phase is independent enough to review on its own. Later phases assume the e
 
 **Deliverables:** A building solution, the documentation set, and this README status.
 
-**Acceptance criteria:**
+**Phase 1 acceptance criteria (satisfied before the first functional milestone):**
 
 - `dotnet build` succeeds.
-- The home page states that initialization is in progress and does not present sample business data.
-- No migration, Identity store, or consignment entity exists.
+- At the Phase 1 handoff, the home page stated that initialization was in progress and did not present sample business data.
+- At that point, no migration, Identity store, or consignment entity existed.
 
 ## Phase 2: Database design and EF Core configuration
 
-**Objective:** Turn the proposed schema into EF Core mappings and the first migration, without building the workflows.
+**Objective:** Turn the proposed schema into EF Core mappings and migrations. The first migration now covers only registration and lookup; the rest of the operational schema remains planned.
 
 **Features:** Persistence model only.
 
 **Technical implementation:**
 
-- Add the EF Core SQL Server packages to Infrastructure.
-- Add entities and enums in Core for the tables that the first migration will create.
-- Add `IEntityTypeConfiguration` classes in Infrastructure.
-- Add `ConsignlyDbContext` and register it from the connection string.
-- Create the initial migration. Review the generated SQL before applying it to a local database.
+- EF Core 10 SQL Server persistence is configured in Infrastructure.
+- Core currently defines the Consignment entity and its initial `Registered` status.
+- Fluent API maps the initial `Consignments` table, including a unique normalized tracking number.
+- `ConsignlyDbContext` is registered from `ConnectionStrings:Consignly`.
+- The initial migration is generated and can be applied explicitly. Additional tables and relationships remain for later features.
 
 **Dependencies:** Phase 1. A local SQL Server instance. The schema in `docs/database-design.md`.
 
 **Tasks:**
 
-- [ ] Add the EF Core packages required for SQL Server and the design-time tools.
-- [ ] Add the first entities and enums, starting with user linkage, consignment, and status.
-- [ ] Configure keys, required fields, unique tracking numbers, and relationships.
-- [ ] Register the DbContext.
-- [ ] Add the initial migration and apply it to the local `Consignly` database.
-- [ ] Update the database document where the migration differs from the proposal.
+- [x] Add the EF Core packages required for SQL Server and the design-time tools.
+- [x] Add the initial Consignment entity and `Registered` status; user linkage and other entities remain planned.
+- [x] Configure the initial table key, required fields, lengths, and unique tracking-number index.
+- [x] Register the DbContext from the configured SQL Server connection.
+- [x] Generate the initial migration and apply it to a local SQL Server during verification.
+- [x] Update the database document to distinguish the implemented table from the proposed full schema.
 
-**Deliverables:** A migration, a DbContext, and a local database that matches the model.
+**Deliverables:** The initial Consignments migration and DbContext. The migration is applied explicitly and does not run on application startup.
 
 **Acceptance criteria:**
 
@@ -107,33 +107,32 @@ Each phase is independent enough to review on its own. Later phases assume the e
 
 ## Phase 4: Consignment registration and management
 
-**Objective:** Let a dispatcher register, search, open, and cancel consignments.
+**Objective:** Let a dispatcher register, search, open, and cancel consignments. The first API milestone implements registration and direct lookup only; authentication and UI management are still planned.
 
 **Features:** FR-1 through FR-5.
 
 **Technical implementation:**
 
-- Application use case and DTOs for create, list, get, and cancel.
-- Validation for required parties, phone, address, and a non-negative declared value.
-- Thin Blazor pages and matching `/api/consignments` endpoints.
-- Unique tracking number generation.
+- The Application registration use case and DTOs validate sender/recipient details, addresses, description, and a caller-supplied unique tracking number.
+- Thin API endpoints register consignments and retrieve them by ID or tracking number. The management UI, list, update, cancellation, and tracking-number generation remain planned.
 
 **Dependencies:** Phase 3.
 
 **Tasks:**
 
-- [ ] Implement create, list, detail, and cancel use cases.
+- [x] Implement registration and retrieval by ID and tracking number through the API.
+- [ ] Implement list, update, and cancel use cases.
 - [ ] Add the list, create, and detail screens.
-- [ ] Add the consignment endpoints from `docs/api-design.md`.
-- [ ] Test duplicate tracking numbers and cancellation of a confirmed consignment.
+- [x] Add the registration and retrieval endpoints in `docs/api-design.md`; the remaining management routes are planned.
+- [x] Test validation, duplicate tracking numbers, and retrieval; cancellation rules await the cancellation feature.
 
-**Deliverables:** Dispatcher consignment management.
+**Deliverables:** Registration and direct lookup over HTTP. Full dispatcher management remains future work.
 
 **Acceptance criteria:**
 
-- A dispatcher can create a consignment and open it again after a refresh.
-- Cancel is rejected when the status does not allow it.
-- An agent cannot create a consignment.
+- The complete Phase 4 acceptance remains future work: a dispatcher must eventually create a consignment through the UI and reopen it after refresh.
+- Cancellation must be rejected when the status does not allow it.
+- An agent must not be able to create a consignment after authentication and authorization are implemented.
 
 ## Phase 5: Delivery assignment and tracking
 
@@ -319,8 +318,8 @@ Each phase is independent enough to review on its own. Later phases assume the e
 
 **Technical implementation:**
 
-- Unit tests for status transitions, validation, token reuse, and hash verification.
-- Integration tests with a local or test SQL Server database for create-through-dispute.
+- Unit tests for validation and registration behavior are present; status transitions, token reuse, and hash verification await those features.
+- HTTP and relational persistence integration tests use SQLite. A local SQL Server migration and live endpoint smoke check were performed separately; SQLite tests are not SQL Server-specific.
 - A short manual script for the UI paths in `docs/ui-design.md`.
 
 **Dependencies:** Phases 2 through 10.

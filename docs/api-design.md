@@ -1,13 +1,26 @@
 # API design
 
-These routes are a proposal. They are not implemented. The host currently exposes:
+This document records the implemented registration/lookup API and the planned future workflow routes. Authentication and authorization are not implemented; the three current business endpoints are anonymous.
 
-| Method | Route | Auth | Purpose |
+## Implemented first milestone
+
+| Method | Route | Response | Purpose |
 | --- | --- | --- | --- |
-| GET | `/health` | Anonymous | Process health. Returns the health-check payload, not business data. |
-| GET | `/swagger` | Development only | Swagger UI. No business operations are listed until endpoints exist. |
+| POST | `/api/consignments` | `201`, `400`, or `409` | Register a consignment |
+| GET | `/api/consignments/{id}` | `200` or `404` | Retrieve by Guid ID |
+| GET | `/api/consignments/tracking/{trackingNumber}` | `200` or `404` | Retrieve by tracking number |
+| GET | `/health` | `200` | Process health; no business data |
+| GET | `/swagger` | Development only | Swagger UI, including the implemented API |
 
-Future business routes live under `/api`. They use cookie authentication unless a row says otherwise. Responses are JSON. Errors use Problem Details. List routes accept `page` (default 1) and `pageSize` (default 20, maximum 100).
+`POST /api/consignments` accepts a JSON request with required `trackingNumber`, `senderName`, `senderContact`, `recipientName`, `recipientContact`, `pickupAddress`, `deliveryAddress`, and `packageDescription` fields. Maximum lengths are 64 for tracking number, 120 for each name/contact, 500 for each address, and 1000 for package description. Inputs are trimmed; tracking numbers are also uppercased. New records have status `Registered` and UTC timestamps. A repeated normalized tracking number returns `409 Conflict`; invalid fields return `400 ValidationProblemDetails`. Missing records return `404 ProblemDetails`. Unexpected `/api` failures return a generic safe problem response.
+
+The success response is the consignment DTO, including the generated Guid `id`, normalized tracking number, supplied party/address/description fields, status, and timestamps. A successful POST includes a `Location` header pointing to `/api/consignments/{id}`.
+
+The automated relational and HTTP integration tests use SQLite. They do not claim SQL Server provider-specific test coverage. Local SQL Server migration and API verification are described in [database design](database-design.md).
+
+## Planned workflow API
+
+Future routes live under `/api` and are not implemented unless listed in the first-milestone table above. Planned protected routes will use cookie authentication when Identity is added. Responses are JSON. Errors use Problem Details. List routes accept `page` (default 1) and `pageSize` (default 20, maximum 100).
 
 Roles: Admin, Dispatcher, DeliveryAgent, Investigator.
 
@@ -43,7 +56,9 @@ Roles: Admin, Dispatcher, DeliveryAgent, Investigator.
 
 **Authorization:** Any authenticated user.
 
-## Consignments
+## Planned consignment management
+
+The full list/detail/update/cancel contract below is still planned. The existing GET-by-ID and POST routes currently use the first-milestone DTO and the anonymous behavior documented above; they do not yet provide the future authorization or expanded detail fields.
 
 ### GET `/api/consignments`
 

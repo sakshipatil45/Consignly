@@ -66,7 +66,7 @@ Status labels mean:
 
 **Context:** The brief asked whether Blazor and the API should start in one host or as two deployable applications.
 
-**Decision:** Keep both in `Consignly.Web`. Do not add a second API project. Application and Infrastructure remain class libraries. HTTP endpoints, when they are added, will be mapped in this host under `/api`.
+**Decision:** Keep both in `Consignly.Web`. Do not add a second API project. Application and Infrastructure remain class libraries. The initial consignment registration and lookup endpoints are mapped in this host under `/api`; future endpoints stay in the same host unless a separate deployment boundary becomes necessary.
 
 **Why this is enough:**
 
@@ -90,7 +90,7 @@ Status labels mean:
 
 **Context:** Consignments, assignments, evidence metadata, disputes, and the audit chain are relational. Integrity constraints matter more than flexible documents.
 
-**Decision:** Use Microsoft SQL Server as the only application database. Access it through EF Core when Phase 2 starts. Local development uses Windows authentication. The committed connection string is a placeholder and is not read by code yet.
+**Decision:** Use Microsoft SQL Server as the only application database. The initial Consignments table is accessed through EF Core. Local configuration uses Windows authentication through `ConnectionStrings:Consignly`; no password is committed.
 
 **Alternatives:**
 
@@ -100,15 +100,15 @@ Status labels mean:
 
 **Benefits:** Transactions, unique tracking numbers, foreign keys, and indexes match the domain. SSMS is a practical way to inspect evidence and audit rows during development.
 
-**Trade-offs:** Developers need a local SQL Server instance before Phase 2 can be exercised. The current build does not.
+**Trade-offs:** Developers need a local SQL Server instance to exercise database-backed routes. The automated HTTP/relational tests use SQLite and do not replace SQL Server verification.
 
 ## ADR-006: EF Core Code-First
 
-**Status:** Accepted. The packages and the model are not added yet.
+**Status:** Accepted. The initial consignment model, SQL Server provider, Fluent API mapping, and code-first migration are implemented.
 
 **Context:** The schema should be reviewed in source control and created from the C# model.
 
-**Decision:** Model entities in `Consignly.Core`, map them with EF Core configurations in `Consignly.Infrastructure`, and create the schema with migrations. Do not design the database by editing tables only in SSMS.
+**Decision:** Model entities in `Consignly.Core`, map them with EF Core configurations in `Consignly.Infrastructure`, and create the schema with migrations. The first migration contains only the initial consignment registration table; later features add their own model and migration changes. Do not design the database by editing tables only in SSMS.
 
 **Alternatives:**
 
@@ -199,4 +199,4 @@ Tests reference the projects they exercise. Unit tests reference Core and Applic
 
 **Benefits:** Login, password hashing, lockout, and roles are provided by the framework. The same cookie can authorize UI pages and same-site API calls.
 
-**Trade-offs:** Cookies require CSRF protection on browser form posts. JSON endpoints added later will need an explicit antiforgery decision so Postman and the Blazor UI are not blocked by the UI's antiforgery middleware.
+**Trade-offs:** Cookies require CSRF protection on browser form posts. The current anonymous JSON endpoints do not use cookie authentication; future cookie-authenticated commands need an explicit antiforgery policy so legitimate API calls are not blocked by the UI middleware.

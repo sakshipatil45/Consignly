@@ -7,11 +7,12 @@ This document describes the system Consignly is intended to become. It also stat
 | Area | Status |
 | --- | --- |
 | Solution, host, logging, Swagger shell, health check, visual shell | Implemented in the initialization build |
-| SQL Server schema, EF Core, migrations | Designed only |
+| SQL Server schema, EF Core, migrations | Initial consignment registration schema and migration implemented; remaining schema is proposed |
 | Identity, roles, and login | Designed only |
-| Consignments, assignment, tracking, evidence, confirmation, disputes, audit chain, dashboard | Designed only |
+| Consignment registration and lookup | Implemented through the API; management UI and remaining commands are planned |
+| Assignment, delivery tracking, evidence, confirmation, disputes, audit chain, dashboard | Designed only |
 
-No screen or endpoint in the running app performs those designed workflows.
+The implemented consignment API is limited to registration and lookup by ID or tracking number. No UI workflow or other planned business operation is implemented yet.
 
 ## Introduction
 
@@ -74,7 +75,7 @@ Recipient confirmation is planned as a one-time token linked to the consignment,
 
 ## Functional requirements
 
-The requirements below are planned. The initialization build does not satisfy them.
+These requirements describe the target system. The first functional milestone partially satisfies FR-1 through FR-3 with API-only registration and direct lookup; it does not implement authentication, tracking-number generation, listing, management UI, or cancellation.
 
 ### Consignments
 
@@ -146,7 +147,7 @@ flowchart LR
     Infrastructure --> Files[Local evidence files]
 ```
 
-`Consignly.Web` is the composition root. It registers services, renders the UI, and will expose `/api` endpoints. It references Application and Infrastructure.
+`Consignly.Web` is the composition root. It registers services, renders the UI, and exposes the initial `/api/consignments` registration and lookup endpoints. It references Application and Infrastructure.
 
 `Consignly.Application` coordinates use cases. It depends only on Core. It will define the interfaces that Infrastructure implements, such as a consignment repository or an evidence store.
 
@@ -164,7 +165,7 @@ The browser uses the Blazor circuit for the UI. Same-site HTTP calls, including 
 | ASP.NET Core | Host and pipeline | One pipeline for UI, HTTP, auth, and logging |
 | Blazor Interactive Server | UI | C# components without a second frontend stack |
 | Bootstrap 5.3.8 | Layout and controls | Requested UI toolkit, vendored under `wwwroot/lib` |
-| EF Core Code-First | Data access | Schema lives with the C# model. Not installed yet |
+| EF Core Code-First | Data access | Initial consignment schema and migration are implemented; other models are planned |
 | SQL Server | Database | Relational integrity for shipments and audit rows |
 | ASP.NET Core Identity | Accounts and roles | Password hashing and cookies without a custom user store. Not installed yet |
 | SHA-256 | Audit integrity | Built into `System.Security.Cryptography`. Not implemented yet |
@@ -228,12 +229,12 @@ Planned controls, except where a row says the control already exists:
 
 - Cookie authentication with ASP.NET Core Identity. Passwords are hashed by Identity, not by application code.
 - Role checks on pages and endpoints. Agents can upload evidence only for their own assignments.
-- Antiforgery is already enabled for the Blazor UI. API endpoints will get an explicit antiforgery policy when they are added.
+- Antiforgery remains enabled for the Blazor UI. The current anonymous JSON registration/lookup endpoints do not use cookie authentication; future cookie-authenticated commands need an explicit antiforgery policy.
 - Server-side validation on every command. Client validation is a convenience, not the control.
 - Evidence is stored outside `wwwroot`. Download requires an authorized endpoint.
 - Upload allow-list: JPEG, PNG, and PDF. Maximum size will be set in configuration before the upload feature is enabled. A starting limit of 5 MB per file is the planned default.
 - Generated storage names. The original file name is metadata, not a path.
-- Production exception handling already uses the `/Error` page and hides the developer exception page. Problem Details will be used for API failures.
+- Production UI exception handling still uses the `/Error` page and HSTS. API validation, conflict, not-found, and unexpected-error responses use safe Problem Details; unexpected API details are not returned.
 - Secrets stay out of git. The committed SQL connection string uses `Trusted_Connection` and contains no password.
 - Authorization failures and rejected uploads will be logged without the file bytes or the password.
 
@@ -278,12 +279,11 @@ Implemented now:
 - Outside Development, unhandled exceptions are redirected to `/Error`, and HSTS is enabled.
 - Unknown routes render the not-found page.
 - Serilog writes the startup failure and request logs to the console.
+- The registration API returns validation, conflict, and not-found Problem Details. Unexpected API exceptions are handled separately so the API receives a generic safe 500 response while the Blazor `/Error` handling remains intact.
 
 Planned for later phases:
 
-- Application validation throws or returns a result that the endpoint maps to HTTP 400 with `ValidationProblemDetails`.
-- Missing or forbidden records become HTTP 404 or 403 without revealing whether a hidden record exists to a caller who should not see it. A consignment the caller cannot access is treated as not found.
-- Unexpected exceptions become HTTP 500 `ProblemDetails` without the exception message in Production.
+- Authorization-aware routes will avoid revealing whether a hidden record exists to a caller who should not see it. A consignment the caller cannot access is treated as not found.
 - Serilog records the exception and the trace identifier. It does not record file contents or passwords.
 
 ## Future enhancements
