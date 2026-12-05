@@ -1,0 +1,51 @@
+﻿@page "/"
+
+<PageTitle>Consignly</PageTitle>
+
+<section class="page-intro">
+    <p class="eyebrow">Consignment verification and tracking</p>
+    <h1>Delivery evidence you can investigate</h1>
+    <p class="lede">
+        Consignly is a logistics system for registering consignments, recording proof of delivery,
+        and investigating disputes. The first API milestone registers consignments and retrieves
+        them by ID or tracking number; the operational UI and delivery workflows remain planned.
+    </p>
+</section>
+
+<section class="surface-card status-panel">
+    <h2>Current status</h2>
+    <p>
+        <strong>Consignment registration and lookup – available through the API.</strong>
+        Registrations are persisted in SQL Server. Assignment, delivery evidence, recipient
+        confirmation, disputes, and audit workflows are still planned.
+    </p>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="surface-card">
+            <h2>Planned</h2>
+            <ul class="plain-list">
+                <li>Consignment list, editing, cancellation, and assignment</li>
+                <li>Delivery status and proof-of-delivery images</li>
+                <li>Recipient confirmation</li>
+                <li>Dispute investigation</li>
+                <li>SHA-256 hash-chained audit timeline</li>
+                <li>Operational dashboard</li>
+            </ul>
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="surface-card">
+            <h2>Available in this build</h2>
+            <ul class="plain-list">
+                <li>Blazor Interactive Server shell</li>
+                <li>Consignment registration and lookup endpoints under <code>/api/consignments</code></li>
+                <li>SQL Server persistence and an EF Core migration</li>
+                <li>Serilog console logging</li>
+                <li>Swagger UI in Development at <code>/swagger</code></li>
+                <li>Process health check at <code>/health</code></li>
+            </ul>
+        </section>
+    </div>
+</div>

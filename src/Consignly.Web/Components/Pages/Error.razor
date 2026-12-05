@@ -1,0 +1,28 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error</PageTitle>
+
+<section class="page-intro">
+    <p class="eyebrow">Something went wrong</p>
+    <h1>The request could not be completed</h1>
+    <p class="lede">The failure was logged. Refresh the page or return home and try again.</p>
+</section>
+
+@if (ShowRequestId)
+{
+    <section class="surface-card">
+        <p class="mb-0"><strong>Request ID:</strong> <code>@RequestId</code></p>
+    </section>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}
