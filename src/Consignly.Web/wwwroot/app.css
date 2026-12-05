@@ -1,0 +1,177 @@
+:root {
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-sidebar: #0e1c36;
+  --color-sidebar-hover: #173056;
+  --color-sidebar-text: #d5deea;
+  --color-sidebar-muted: #8ea0b8;
+  --color-accent: #0f766e;
+  --color-accent-hover: #0c5f59;
+  --color-text: #122033;
+  --color-text-muted: #5c6b7a;
+  --color-border: #e3e8ee;
+  --color-success: #157f3d;
+  --color-success-bg: #e8f6ee;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3e2;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-info: #1d4e89;
+  --color-info-bg: #e8f1fb;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.06);
+  --radius: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --sidebar-width: 260px;
+  --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --bs-primary: #0f766e;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-body-font-family: var(--font);
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-bg);
+  --bs-border-color: var(--color-border);
+  --bs-link-color: var(--color-accent);
+  --bs-link-hover-color: var(--color-accent-hover);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font);
+}
+
+h1,
+h2,
+h3,
+.btn,
+.form-control,
+.form-select {
+  font-family: var(--font);
+}
+
+h1 {
+  font-size: 1.85rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-3);
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  margin-bottom: var(--space-3);
+}
+
+.page-intro {
+  margin-bottom: var(--space-5);
+  max-width: 760px;
+}
+
+.eyebrow {
+  color: var(--color-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-2);
+  text-transform: uppercase;
+}
+
+.lede {
+  color: var(--color-text-muted);
+  font-size: 1.02rem;
+  margin-bottom: 0;
+}
+
+.surface-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.plain-list li + li {
+  margin-top: var(--space-2);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent-hover);
+  --bs-btn-hover-border-color: var(--color-accent-hover);
+  --bs-btn-active-bg: var(--color-accent-hover);
+  --bs-btn-active-border-color: var(--color-accent-hover);
+}
+
+.status-badge {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1;
+  padding: 5px 9px;
+}
+
+.status-badge.success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-badge.warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.status-badge.danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.status-badge.info {
+  background: var(--color-info-bg);
+  color: var(--color-info);
+}
+
+h1:focus {
+  outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+  outline: 1px solid var(--color-success);
+}
+
+.invalid {
+  outline: 1px solid var(--color-danger);
+}
+
+.validation-message {
+  color: var(--color-danger);
+}
+
+.blazor-error-boundary {
+  background: var(--color-danger);
+  color: #fff;
+  padding: 1rem 1.25rem;
+}
+
+.blazor-error-boundary::after {
+  content: "An error has occurred.";
+}
